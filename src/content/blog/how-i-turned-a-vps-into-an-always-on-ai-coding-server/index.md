@@ -286,6 +286,8 @@ One of the most important parts of this setup is the Hetzner Cloud Firewall appl
 
 [Hetzner applies an implicit deny](https://docs.hetzner.com/cloud/firewalls/faq/#how-do-the-firewalls-work) to inbound traffic. With no inbound rules, unsolicited connections are dropped before they reach the VPS. With no outbound rules, the VPS can still connect to external services normally.
 
+> **Note:** If you wonder how quickly an exposed VPS gets attacked, NoctHost measured it in [How Fast a New VPS Gets Attacked: The First Hour, Measured](https://nocthost.com/blog/new-vps-attacked-first-hour). They started fresh Ubuntu servers on Hetzner, Vultr, and Linode with password SSH enabled. The first failed root login arrived within about 4 to 8 minutes of boot (about 4.5 minutes on Hetzner in Nuremberg). In the first hour, each server was probed on hundreds of ports, with SSH, Telnet, HTTP/HTTPS, and common dev server ports such as 3000 and 8080 near the top. That's a good reminder to lock down the public interface before you install anything else.
+
 That gives me a simple access model:
 
 - **Tailscale** handles private administration, SSH, dashboards, and agent APIs.
