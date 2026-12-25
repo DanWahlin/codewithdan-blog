@@ -338,15 +338,6 @@ button {
 .hello a:focus-visible {
   outline-color: #9bd6ff;
 }
-.orbit {
-  position: absolute;
-  width: 35%;
-  right: 13%;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  z-index: -1;
-}
 .hello p {
   margin-top: 8px;
   font-size: 1.08rem;
@@ -1120,9 +1111,6 @@ dialog button {
   margin: 10px 0;
 }
 @media (max-width: 1050px) {
-  .orbit {
-    display: none;
-  }
   .lead {
     gap: 3.5%;
     grid-template-columns: 1fr 1fr;
