@@ -1,0 +1,54 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import { library, paths, repos, topicUrl } from '../library';
+const posts = await library();
+const topics = [...new Set(posts.flatMap((s) => s.groups))];
+---
+
+<Site title="Topics and learning paths">
+	<div class="inner">
+		<div class="eyebrow">Explore the blog</div>
+		<h1>Topics</h1>
+		<div class="topic-grid">
+			{topics.map((name) => (
+				<a href={topicUrl(name)}>
+					{name} <span>{posts.filter((s) => s.groups.includes(name)).length}</span>
+				</a>
+			))}
+		</div>
+		<h2 class="rule">Learning paths</h2>
+		{paths.map((path) => (
+			<section id={path.id} class="path-detail">
+				<h2>
+					<Icon name={path.icon} />
+					{path.title}
+				</h2>
+				<ol>
+					{path.steps.map(([id, description, courseTitle]) => {
+						if (courseTitle)
+							return (
+								<li>
+									<a href={`https://github.com/${repos[id]}`} target="_blank" rel="noopener noreferrer">
+										{courseTitle} <Icon name="external" />
+									</a>
+									<p>{description}</p>
+									<span class="meta">Free · GitHub</span>
+								</li>
+							);
+						const story = posts.find((s) => s.id === id)!;
+						return (
+							<li>
+								<a href={story.url}>{story.title}</a>
+								<p>{description}</p>
+								<span class="meta">
+									{story.year} · {story.time}
+								</span>
+							</li>
+						);
+					})}
+				</ol>
+			</section>
+		))}
+	</div>
+</Site>

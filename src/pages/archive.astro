@@ -1,0 +1,114 @@
+---
+import Site from '../layouts/Site.astro';
+import DateLabel from '../components/FormattedDate.astro';
+import { library } from '../library';
+const posts = await library();
+const topics = [...new Set(posts.flatMap((s) => s.groups))].sort();
+const years = [...new Set(posts.map((s) => s.year))];
+---
+
+<Site title="Article archive">
+	<div class="inner archive">
+		<div class="eyebrow">
+			{years.at(-1)} to {years[0]}
+		</div>
+		<h1>Archive</h1>
+		<div class="filters">
+			<label>
+				Topic
+				<select id="topic">
+					<option value="">All topics</option>
+					{topics.map((t) => (
+						<option>{t}</option>
+					))}
+				</select>
+			</label>
+			<label>
+				Year
+				<select id="year">
+					<option value="">All years</option>
+					{years.map((y) => (
+						<option>{y}</option>
+					))}
+				</select>
+			</label>
+			<label>
+				Filter by title
+				<input id="filter" type="search" placeholder="Type a word or phrase" />
+			</label>
+			<button id="reset" class="action">
+				Clear filters
+			</button>
+		</div>
+		<p id="count" role="status"></p>
+		{years.map((y) => (
+			<section data-year={y} class="year">
+				<h2>{y}</h2>
+				<div>
+					{posts
+						.filter((s) => s.year === y)
+						.map((s) => (
+							<a
+								class="archive-entry"
+								data-topic={s.groups.join('|')}
+								data-tags={s.tags.join('|')}
+								href={s.url}
+							>
+								<strong>{s.title}</strong>
+								<span class="meta">
+									<DateLabel date={s.date} /> · {s.time}
+								</span>
+							</a>
+						))}
+				</div>
+			</section>
+		))}
+	</div>
+</Site>
+<script>
+	const params = new URLSearchParams(location.search);
+	const topic = document.querySelector<HTMLSelectElement>('#topic')!;
+	const year = document.querySelector<HTMLSelectElement>('#year')!;
+	const filter = document.querySelector<HTMLInputElement>('#filter')!;
+	const count = document.querySelector('#count')!;
+	const years = document.querySelectorAll<HTMLElement>('.year');
+	topic.value = params.get('topic') || '';
+	year.value = params.get('year') || '';
+	filter.value = params.get('title') || '';
+	function update() {
+		const tag = params.get('tag');
+		const query = filter.value.toLowerCase().trim();
+		let total = 0;
+		for (const group of years) {
+			let visible = 0;
+			for (const entry of group.querySelectorAll<HTMLElement>('a')) {
+				entry.hidden = Boolean(
+					(year.value && group.dataset.year !== year.value) ||
+					(topic.value && !entry.dataset.topic!.split('|').includes(topic.value)) ||
+					(tag && !entry.dataset.tags!.split('|').includes(tag)) ||
+					!entry.querySelector('strong')!.textContent!.toLowerCase().includes(query),
+				);
+				if (!entry.hidden) visible++;
+			}
+			group.hidden = !visible;
+			total += visible;
+		}
+		count.textContent = `${total} ${total === 1 ? 'article' : 'articles'}${tag ? ' tagged “' + tag + '”' : ''}${total ? '' : '. Clear a filter or try a different title.'}`;
+		for (const [key, value] of [
+			['topic', topic.value],
+			['year', year.value],
+			['title', filter.value],
+		]) {
+			if (value) params.set(key, value);
+			else params.delete(key);
+		}
+		history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
+	}
+	for (const el of [topic, year, filter]) el.addEventListener('input', update);
+	document.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
+		params.delete('tag');
+		topic.value = year.value = filter.value = '';
+		update();
+	};
+	update();
+</script>

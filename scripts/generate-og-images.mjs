@@ -168,9 +168,10 @@ async function generateOgImage(slug, title, date, fontRegular, fontBold) {
 }
 
 async function main() {
-  // Use system Liberation Sans fonts (metric-compatible with Arial/Helvetica)
-  const fontRegular = await readFile('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf');
-  const fontBold = await readFile('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf');
+  const systemFont = '/usr/share/fonts/truetype/liberation/LiberationSans';
+  const hasSystemFonts = existsSync(`${systemFont}-Regular.ttf`) && existsSync(`${systemFont}-Bold.ttf`);
+  const fontRegular = await readFile(hasSystemFonts ? `${systemFont}-Regular.ttf` : 'public/fonts/atkinson-regular.woff');
+  const fontBold = await readFile(hasSystemFonts ? `${systemFont}-Bold.ttf` : 'public/fonts/atkinson-bold.woff');
 
   if (!existsSync(OG_DIR)) {
     await mkdir(OG_DIR, { recursive: true });
@@ -189,7 +190,7 @@ async function main() {
     const content = await readFile(join(dirPath, mdFile), 'utf-8');
     const fm = parseFrontmatter(content);
     if (!fm || !fm.title || fm.draft === 'true') continue;
-    if (fm.coverImage) continue; // use coverImage for og:image instead of generated card
+    if (fm.coverImage && existsSync(join('public/images/blog', slug, fm.coverImage))) continue;
 
     const outputPath = join(OG_DIR, `${slug}.png`);
 

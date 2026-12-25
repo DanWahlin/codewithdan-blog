@@ -1,100 +1,116 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import Showcase from '../components/Showcase.astro';
 import PostCard from '../components/PostCard.astro';
-import { SITE_DESCRIPTION, SITE_TITLE, PAGE_SIZE } from '../consts';
-import { getReadingTime } from '../utils/reading-time';
-import { getExcerpt, getCoverImagePath } from '../utils/blog-helpers';
-
-const allPosts = (await getCollection('blog'))
-	.filter(p => !p.data.draft)
-	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const totalPages = Math.ceil(allPosts.length / PAGE_SIZE);
-const posts = allPosts.slice(0, PAGE_SIZE);
-const heroPost = posts[0];
-const remainingPosts = posts.slice(1);
-
-const heroImage = getCoverImagePath(heroPost);
-const heroExcerpt = getExcerpt(heroPost.body || '', 250);
+import { PAGE_SIZE } from '../consts';
+import { library, christmas, buddy, paths } from '../library';
+import { getCoverImagePath } from '../utils/blog-helpers';
+const [lead, ...posts] = await library();
+if (!lead) throw new Error('The homepage needs at least one published post.');
+const leadImage = getCoverImagePath(lead.post);
+const showcase = lead.id === christmas || lead.id === buddy;
+const projection = lead.id === christmas;
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={`${SITE_TITLE} Blog`} description={SITE_DESCRIPTION} />
-		<script type="application/ld+json" set:html={JSON.stringify({
-			"@context": "https://schema.org",
-			"@type": "WebSite",
-			"name": "Code with Dan Blog",
-			"url": "https://blog.codewithdan.com",
-			"description": SITE_DESCRIPTION,
-			"author": {
-				"@type": "Person",
-				"name": "Dan Wahlin",
-				"url": "https://codewithdan.com"
-			},
-			"potentialAction": {
-				"@type": "SearchAction",
-				"target": "https://blog.codewithdan.com/?q={search_term_string}",
-				"query-input": "required name=search_term_string"
-			}
-		})} />
-	</head>
-	<body>
-		<Header />
-		<div class="hero-banner">
-			<div class="wrapper">
-				<h1 class="hero-banner-title">
-					<a href="/">Agentic AI &amp; Whatever Comes Next</a>
-				</h1>
-			</div>
-		</div>
-
-		<!-- Hero: Latest Post (full width) -->
-		<div class="wrapper">
-			<a href={`/${heroPost.id}/`} class="hero-card">
-				{heroImage && (
-					<div class="hero-card-image">
-						<img src={heroImage} alt={`Cover image for: ${heroPost.data.title}`} loading="eager" decoding="async" />
-					</div>
-				)}
-				<div class="hero-card-body">
-					<span class="hero-label">Latest Post</span>
-					<h2 class="hero-card-title">{heroPost.data.title}</h2>
-					<p class="hero-card-excerpt">{heroExcerpt}</p>
-					<div class="hero-card-meta">
-						<FormattedDate date={heroPost.data.date} />
-						<span class="hero-author">{getReadingTime(heroPost.body || '')}</span>
-						<span class="hero-author">Dan Wahlin</span>
-					</div>
-				</div>
+<Site title="Developer projects and tutorials" image={leadImage}>
+	<div class="hello">
+		<div>
+			<a href="/about/">
+				Hi, I’m <span>Dan.</span>
 			</a>
+			<p>
+				I explore what’s possible with agentic AI, build software, teach developers, and like to play around
+				with different electronic devices.
+			</p>
 		</div>
-
-		<!-- Remaining posts -->
-		<div class="wrapper">
-			<div class="main-content" id="main-content">
-				<div class="post-list">
-					{remainingPosts.map((post) => (
-						<PostCard post={post} />
-					))}
-				</div>
-
-				{totalPages > 1 && (
-					<nav class="navigation">
-						<ul class="pager">
-							<li class="previous">
-								<a href="/page/2/">&larr; Older posts</a>
-							</li>
-						</ul>
-					</nav>
-				)}
+		<svg class="orbit" aria-hidden="true" viewBox="0 0 440 140" fill="none">
+			<path
+				d="M4 115Q169 -37 433 90"
+				stroke="#79c8ff"
+				stroke-width="1.2"
+				stroke-dasharray="4 7"
+				opacity=".55"
+			/>
+			<circle cx="192" cy="32.8" r="8" fill="#66cfff" opacity=".14" />
+			<circle cx="192" cy="32.8" r="3" fill="#9de3ff" />
+			<path d="M74 30v10m-5-5h10m205 42v8m-4-4h8" stroke="#d6f5ff" opacity=".75" />
+		</svg>
+	</div>
+	<section class:list={['lead', { 'text-only': !leadImage && !showcase }]}>
+		<div class="lead-copy">
+			<div class="eyebrow">
+				{projection ? 'My latest project' : 'Latest post'} <span>/</span>{' '}
+				{projection ? 'GitHub Copilot' : lead.label}
+			</div>
+			<h1>
+				<a href={lead.url}>{lead.title}</a>
+			</h1>
+			<p>
+				{projection
+					? 'I never thought I’d be explaining to GitHub Copilot how an elf should pick up a Christmas present. But here we are.'
+					: lead.description}
+			</p>
+			<div class="lead-links">
+				<a class="action" href={lead.url}>
+					Read the story <Icon name="arrow" />
+				</a>
+				<span class="meta">
+					<a href="/about/">Dan Wahlin</a> · {lead.time}
+				</span>
 			</div>
 		</div>
-		<Footer />
-	</body>
-</html>
+		{showcase ? (
+			<Showcase id={lead.id} />
+		) : (
+			leadImage && (
+				<a class="lead-photo" href={lead.url} aria-label={lead.title}>
+					<img src={leadImage} alt="" fetchpriority="high" />
+				</a>
+			)
+		)}
+	</section>
+	<div class="front">
+		<section class="latest">
+			<div class="between">
+				<h2>More from the blog</h2>
+				<a href="/archive/" class="action">
+					All articles <Icon name="arrow" />
+				</a>
+			</div>
+			{posts.slice(0, PAGE_SIZE - 1).map((story) => (
+				<PostCard story={story} />
+			))}
+			<a class="action" href="/archive/">
+				Explore all {posts.length + 1} articles <Icon name="arrow" />
+			</a>
+		</section>
+		<aside class="start">
+			<h2>What do you want to try?</h2>
+			<nav aria-label="Courses and learning paths">
+				<a class="path" href="/courses/#video">
+					<Icon name="play" />
+					Pluralsight video courses
+					<Icon name="arrow" />
+				</a>
+				{paths.map((p) => (
+					<a class="path" href={'/topics/#' + p.id}>
+						<Icon name={p.icon} />
+						{p.title}
+						<Icon name="arrow" />
+					</a>
+				))}
+			</nav>
+			<div class="byline">
+				<h3>My other keyboard</h3>
+				<p>
+					I used to play keyboards in a recording studio. Some of those recordings probably should’ve stayed
+					in a box, but I put them on the blog anyway.
+				</p>
+				<a href="/trading-keyboards-for-keyboards/" class="action">
+					Listen to the tracks <Icon name="arrow" />
+				</a>
+			</div>
+		</aside>
+	</div>
+</Site>

@@ -1,37 +1,32 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
-import { getReadingTime } from '../utils/reading-time';
-import { getExcerpt, getCoverImagePath } from '../utils/blog-helpers';
+import { getCoverImagePath } from '../utils/blog-helpers';
+import { app, buddy, course, gpu, vps, type Story } from '../library';
 
 interface Props {
-	post: CollectionEntry<'blog'>;
+	story: Story;
 }
 
-const { post } = Astro.props;
-const coverImage = getCoverImagePath(post);
-const excerpt = getExcerpt(post.body || '');
+const { story } = Astro.props;
+const thumbs: Record<string, string> = {
+	[buddy]: 'physical-device-closeup.jpg',
+	[course]: 'recording-studio-theme.webp',
+	[gpu]: 'gpu-routing-before-after.webp',
+	[vps]: 'architecture.webp',
+	[app]: 'app-workspace-panel.webp',
+};
+const image = thumbs[story.id]
+	? `/images/blog/${story.id}/${thumbs[story.id]}`
+	: getCoverImagePath(story.post);
 ---
 
-<article>
-	<section class="post-content">
-		<header class="entry-header">
-			<h2 class="entry-title">
-				<a href={`/${post.id}/`}>{post.data.title}</a>
-			</h2>
-			<div class="entry-date">
-				<FormattedDate date={post.data.date} /> · {getReadingTime(post.body || '')}
-			</div>
-		</header>
-		<section class="entry-summary">
-			<p>{excerpt}</p>
-		</section>
-	</section>
-	{coverImage && (
-		<section class="post-thumbnail">
-			<a href={`/${post.id}/`}>
-				<img src={coverImage} alt={`Cover image for: ${post.data.title}`} width="270" height="250" loading="lazy" decoding="async" />
-			</a>
-		</section>
-	)}
-</article>
+<a href={story.url} class="story">
+	{image && <img src={image} width="360" height="204" alt="" loading="lazy" decoding="async" />}
+	<div>
+		<div class="topic">{story.label}</div>
+		<h3>{story.title}</h3>
+		<div class="meta">
+			<FormattedDate date={story.date} /> · {story.time}
+		</div>
+	</div>
+</a>

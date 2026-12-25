@@ -1,39 +1,44 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import Site from '../layouts/Site.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="About - Code with Dan" />
-	</head>
-	<body>
-		<Header />
-		<div class="wrapper">
-			<div class="two-column">
-				<div class="main-content" id="main-content">
-					<article>
-						<header class="entry-header">
-							<h1 class="entry-title">About</h1>
-						</header>
-						<section class="entry-content">
-							<p>
-								Dan Wahlin founded Wahlin Consulting, which provides consulting and training services on
-								JavaScript, Angular, Node.js, Docker, Kubernetes, AI, and more. He is a Google Developer Expert (GDE),
-								Microsoft MVP and Regional Director, and speaks at conferences and user groups around the world.
-							</p>
-							<p>
-								Dan has authored/co-authored several technical books and created many courses for Pluralsight.
-								He blogs regularly at <a href="https://blog.codewithdan.com">blog.codewithdan.com</a> and can be
-								found on X at <a href="https://x.com/DanWahlin" target="_blank" rel="noopener noreferrer">@DanWahlin</a>.
-							</p>
-						</section>
-					</article>
-				</div>
-			</div>
+<Site title="About Dan Wahlin">
+	<div class="inner about">
+		<div class="eyebrow">About Dan</div>
+		<h1>Hi, I’m Dan Wahlin.</h1>
+		<p>
+			I’m a software developer, architect, author, and teacher. I started Wahlin Consulting to help companies
+			build great software. I ran the business for over 20 years, consulting with teams and training
+			developers.
+		</p>
+		<p>
+			Eventually, I decided it was time for a change and joined Microsoft. Today, I work on agentic AI
+			technologies across GitHub and Azure.
+		</p>
+		<p>Here on the blog, I share some of the projects I work on and the lessons I learn along the way.</p>
+		<img
+			src="/images/codewithdan_orbit.webp"
+			alt="An astronaut coding in orbit above Earth"
+			width="1920"
+			height="650"
+		/>
+		<h2>See it. Learn it. Code it.</h2>
+		<p>
+			I like to start with something you can see. Take{' '}
+			<a href="/building-agent-buddy-with-github-copilot/">Agent Buddy</a>. I wanted a way to know when an AI
+			agent needed my attention. That led to a tiny screen on my desk, a desktop app and a lot of experiments.
+		</p>
+		<p>
+			My first keyboards were in a <a href="/trading-keyboards-for-keyboards/">recording studio</a>. These
+			days, you’ll find me writing code, creating <a href="/courses/">courses</a> and speaking at conferences
+			and user groups.
+		</p>
+		<div class="links">
+			<a href="/topics/">Explore the blog</a>
+			<a href="https://github.com/DanWahlin" target="_blank" rel="noopener noreferrer">
+				GitHub ↗
+			</a>
+			<a href="/rss.xml">RSS feed</a>
 		</div>
-		<Footer />
-	</body>
-</html>
+	</div>
+</Site>

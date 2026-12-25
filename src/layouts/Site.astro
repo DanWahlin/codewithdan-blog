@@ -1,0 +1,138 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import type { ComponentProps } from 'astro/types';
+import SocialLinks from '../components/SocialLinks.astro';
+import Icon from '../components/Icon.astro';
+import Search from '../components/Search.astro';
+type Props = ComponentProps<typeof BaseHead>;
+const nav = { '/topics/': 'Topics', '/archive/': 'Archive', '/courses/': 'Courses', '/about/': 'About Dan' };
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead {...Astro.props} />
+		<script is:inline>
+			let darkMode = matchMedia('(prefers-color-scheme: dark)').matches;
+			try {
+				const saved = localStorage.getItem('theme');
+				if (saved) darkMode = saved === 'dark';
+			} catch (error) {
+				console.warn('Cannot read the theme preference.', error);
+			}
+			document.documentElement.classList.toggle('dark', darkMode);
+		</script>
+	</head>
+	<body>
+		<a class="skip" href="#main">
+			Skip to main content
+		</a>
+		<header class="mast">
+			<div class="wrap bar">
+				<a href="/" class="brand" aria-label="Code with Dan home">
+					<img src="/images/codeWithDanLogo.webp" width="250" height="59" alt="Code with Dan" />
+				</a>
+				<a class="home-link" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+					Home
+				</a>
+				<nav id="nav" aria-label="Main">
+					{Object.entries(nav).map(([href, name]) => (
+						<a aria-current={Astro.url.pathname === href ? 'page' : undefined} href={href}>
+							{name}
+						</a>
+					))}
+				</nav>
+				<div class="controls">
+					<button class="search-btn" aria-label="Search articles and courses" aria-haspopup="dialog">
+						<Icon name="search" />
+						<span>Search</span>
+					</button>
+					<button class="theme" aria-label="Dark mode" title="Toggle dark mode">
+						<Icon name="theme" />
+					</button>
+					<button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">
+						<Icon name="menu" />
+						<Icon name="close" />
+					</button>
+				</div>
+			</div>
+		</header>
+		<main class="wrap" id="main" tabindex="-1">
+			<slot />
+		</main>
+		<footer class="base">
+			<div class="wrap">
+				<div>
+					<a class="action" href="/">
+						← Back to home
+					</a>
+					<span>© {new Date().getFullYear()} Wahlin Consulting</span>
+				</div>
+				<nav aria-label="Follow Dan">
+					<SocialLinks />
+					<a class="rss" href="/rss.xml">
+						RSS feed
+					</a>
+				</nav>
+			</div>
+		</footer>
+		<Search />
+		<script>
+			import { isThirdPartyHref } from '../plugins/rehype-third-party-links.mjs';
+			const theme = document.querySelector<HTMLButtonElement>('.theme')!,
+				root = document.documentElement;
+			theme.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+			theme.onclick = () => {
+				const dark = root.classList.toggle('dark');
+				theme.setAttribute('aria-pressed', String(dark));
+				try {
+					localStorage.setItem('theme', dark ? 'dark' : 'light');
+				} catch (error) {
+					console.warn('Cannot save the theme preference.', error);
+				}
+			};
+			const menu = document.querySelector<HTMLButtonElement>('.menu')!,
+				nav = document.querySelector<HTMLElement>('#nav')!;
+			function setMenu(open: boolean) {
+				menu.setAttribute('aria-expanded', String(open));
+				nav.classList.toggle('open', open);
+			}
+			menu.onclick = () => {
+				setMenu(!nav.classList.contains('open'));
+				if (nav.classList.contains('open')) nav.querySelector('a')?.focus();
+			};
+			document.addEventListener('click', (e) => {
+				if (e.target instanceof Node && !nav.contains(e.target) && !menu.contains(e.target)) setMenu(false);
+			});
+			for (const a of document.querySelectorAll<HTMLAnchorElement>('.prose a[href]:not([target])')) {
+				if (isThirdPartyHref(a.getAttribute('href'))) a.target = '_blank';
+			}
+			for (const a of document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')) {
+				a.relList.add('noopener', 'noreferrer');
+				a.title =
+					(a.title ||
+						a.getAttribute('aria-label') ||
+						a.textContent?.trim() ||
+						a.querySelector('img')?.alt ||
+						'Link') + ' (opens in a new tab)';
+			}
+			document.querySelector('#find')?.addEventListener('focusin', () => setMenu(false));
+			document.querySelectorAll('dialog').forEach((d) =>
+				d.addEventListener('click', (e) => {
+					const box = d.getBoundingClientRect();
+					if (
+						e.target === d &&
+						(e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
+					)
+						d.close();
+				}),
+			);
+			document.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape' && nav.classList.contains('open')) {
+					setMenu(false);
+					menu.focus();
+				}
+			});
+		</script>
+	</body>
+</html>

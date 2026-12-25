@@ -1,0 +1,131 @@
+{
+  "author": "https://www.pluralsight.com/authors/dan-wahlin",
+  "courses": [
+    {
+      "title": "Introduction to GitHub Copilot",
+      "level": "Intermediate",
+      "duration": "47m",
+      "updated": "Nov 2026",
+      "url": "https://www.pluralsight.com/courses/introduction-github-copilot"
+    },
+    {
+      "title": "Getting Started with GitHub Copilot CLI",
+      "level": "Intermediate",
+      "duration": "1h 55m",
+      "updated": "Jul 2026",
+      "url": "https://www.pluralsight.com/courses/github-copilot-cli-getting-started"
+    },
+    {
+      "title": "Kubernetes for Software Development: Deploying Your Code",
+      "level": "Beginner",
+      "duration": "1h 48m",
+      "updated": "Apr 2026",
+      "url": "https://www.pluralsight.com/courses/kubernetes-software-development-deploying-code"
+    },
+    {
+      "title": "Docker for Software Development: Docker Compose",
+      "level": "Beginner",
+      "duration": "1h 29m",
+      "updated": "Feb 2026",
+      "url": "https://www.pluralsight.com/courses/docker-developers-docker-compose"
+    },
+    {
+      "title": "Docker for Software Development: Your First Docker App",
+      "level": "Beginner",
+      "duration": "1h 46m",
+      "updated": "Nov 2025",
+      "url": "https://www.pluralsight.com/courses/docker-developers-first-docker-app"
+    },
+    {
+      "title": "Kubernetes for Software Development: Kubernetes Foundations",
+      "level": "Beginner",
+      "duration": "3h 19m",
+      "updated": "Oct 2025",
+      "url": "https://www.pluralsight.com/courses/kubernetes-software-development-kubernetes-foundations"
+    },
+    {
+      "title": "C# Events, Delegates, and Lambdas",
+      "level": "Intermediate",
+      "duration": "1h 38m",
+      "updated": "Jun 2024",
+      "url": "https://www.pluralsight.com/courses/c-sharp-events-delegates-lambdas"
+    },
+    {
+      "title": "Docker for Web Developers",
+      "level": "Beginner",
+      "duration": "3h 44m",
+      "updated": "Sep 2023",
+      "url": "https://www.pluralsight.com/courses/docker-web-developers"
+    },
+    {
+      "title": "Certified Kubernetes Application Developer: Application Observability and Maintenance",
+      "level": "Intermediate",
+      "duration": "2h 35m",
+      "updated": "Feb 2023",
+      "url": "https://www.pluralsight.com/courses/ckad-application-observability-maintenance-cert"
+    },
+    {
+      "title": "Certified Kubernetes Application Developer: Application Deployment",
+      "level": "Intermediate",
+      "duration": "2h 29m",
+      "updated": "Aug 2022",
+      "url": "https://www.pluralsight.com/courses/ckad-deploying-applications-cert"
+    },
+    {
+      "title": "Kubernetes for Developers: Moving from Docker Compose to Kubernetes",
+      "level": "Intermediate",
+      "duration": "1h 47m",
+      "updated": "Mar 2022",
+      "url": "https://www.pluralsight.com/courses/kubernetes-developers-docker-compose-kubernetes"
+    },
+    {
+      "title": "TypeScript Fundamentals",
+      "level": "Beginner",
+      "duration": "3h 11m",
+      "updated": "Sep 2021",
+      "url": "https://www.pluralsight.com/courses/typescript-fundamentals"
+    },
+    {
+      "title": "Building and Orchestrating Containers with Docker Compose",
+      "level": "Intermediate",
+      "duration": "1h 38m",
+      "updated": "May 2021",
+      "url": "https://www.pluralsight.com/courses/docker-compose-building-orchestrating-containers"
+    },
+    {
+      "title": "Building and Running Your First Docker App",
+      "level": "Intermediate",
+      "duration": "2h 9m",
+      "updated": "Mar 2021",
+      "url": "https://www.pluralsight.com/courses/docker-building-running-first-app"
+    },
+    {
+      "title": "Seminar: Getting Started with a Career in Web Development",
+      "level": "Beginner",
+      "duration": "7h 26m",
+      "updated": "Jun 2020",
+      "url": "https://www.pluralsight.com/courses/seminar-getting-started-web-development"
+    },
+    {
+      "title": "Kubernetes for Developers: Deploying Your Code",
+      "level": "Intermediate",
+      "duration": "3h 4m",
+      "updated": "Feb 2020",
+      "url": "https://www.pluralsight.com/courses/kubernetes-developers-deploying-code"
+    },
+    {
+      "title": "Kubernetes for Developers: Core Concepts",
+      "level": "Intermediate",
+      "duration": "4h 38m",
+      "updated": "Mar 2023",
+      "url": "https://www.pluralsight.com/courses/kubernetes-developers-core-concepts"
+    },
+    {
+      "title": "Containerizing Angular Applications with Docker",
+      "level": "Intermediate",
+      "duration": "1h 55m",
+      "updated": "Jul 2018",
+      "url": "https://www.pluralsight.com/courses/containerizing-angular-apps-docker"
+    }
+  ]
+}

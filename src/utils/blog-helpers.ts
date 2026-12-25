@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+
 export function getExcerpt(body: string, maxLength = 300): string {
 	const stripped = body
 		.replace(/^---[\s\S]*?---/, '')           // frontmatter
@@ -21,10 +23,16 @@ export function getExcerpt(body: string, maxLength = 300): string {
 	return stripped.substring(0, maxLength).replace(/\s+\S*$/, '') + ' …';
 }
 
-export function getCoverImagePath(post: { id: string; data: { coverImage?: string; cardImage?: string } }): string | null {
-	const image = post.data.cardImage || post.data.coverImage;
-	if (image) {
-		return `/images/blog/${post.id}/${image}`;
+export function getCoverImagePath(
+	post: { id: string; data: { coverImage?: string; cardImage?: string } },
+	useCard = true,
+): string | null {
+	const image = (useCard && post.data.cardImage) || post.data.coverImage;
+	if (!image) return null;
+	const path = `/images/blog/${post.id}/${image}`;
+	if (!existsSync(`public${path}`)) {
+		console.warn(`Missing cover image: ${path}. Using the generated preview.`);
+		return `/og/${post.id}.png`;
 	}
-	return null;
+	return path;
 }

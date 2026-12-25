@@ -1,31 +1,277 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../layouts/BlogPost.astro';
-
+import { render } from 'astro:content';
+import type { InferGetStaticPropsType } from 'astro';
+import Site from '../layouts/Site.astro';
+import DateLabel from '../components/FormattedDate.astro';
+import Icon from '../components/Icon.astro';
+import Showcase from '../components/Showcase.astro';
+import { getCoverImagePath } from '../utils/blog-helpers';
+import { library, nextRead, topicUrl, tagUrl, buddy, christmas, gpu, vps, repos, paths } from '../library';
 export async function getStaticPaths() {
-	const posts = (await getCollection('blog'))
-		.filter(p => !p.data.draft)
-		.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-	return posts.map((post, i) => ({
-		params: { slug: post.id },
-		props: {
-			post,
-			prevPost: i < posts.length - 1 ? { id: posts[i + 1].id, title: posts[i + 1].data.title } : null,
-			nextPost: i > 0 ? { id: posts[i - 1].id, title: posts[i - 1].data.title } : null,
-		},
-	}));
+	const stories = await library();
+	return stories.map((story) => {
+		const { series } = story.post.data;
+		const parts = series
+			? stories
+					.filter((s) => s.post.data.series === series)
+					.sort((a, b) => (a.post.data.seriesOrder ?? 0) - (b.post.data.seriesOrder ?? 0))
+			: [];
+		return { params: { slug: story.id }, props: { story, parts, next: nextRead(story, stories) } };
+	});
 }
-
-type Props = {
-	post: CollectionEntry<'blog'>;
-	prevPost: { id: string; title: string } | null;
-	nextPost: { id: string; title: string } | null;
-};
-
-const { post, prevPost, nextPost } = Astro.props;
-const { Content, headings } = await render(post);
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { story: s, next, parts } = Astro.props;
+const { Content, headings } = await render(s.post);
+const outline = headings.filter((h) => h.depth <= 3 && h.slug && h.text.trim());
+const hasOutline = outline.length >= 3;
+const path = paths.find((p) => p.steps.some(([id]) => id === s.id));
+const url = new URL(s.url, Astro.site).href;
+const source = repos[s.id];
+const demo = s.id === christmas || s.id === buddy;
+const cover = getCoverImagePath(s.post, false);
+const details = `${s.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })} · ${s.time}`;
 ---
 
-<BlogPost {...post.data} body={post.body} postId={post.id} headings={headings} prevPost={prevPost} nextPost={nextPost}>
-	<Content />
-</BlogPost>
+<Site title={s.title} description={s.description} image={cover || `/og/${s.id}.png`} article={s.post.data}>
+	<div class="progress" aria-hidden="true"></div>
+	<div class:list={['reading', { wide: hasOutline }]}>
+		<article data-pagefind-body>
+			<header class="article-head">
+				<a class="eyebrow" href={topicUrl(s.groups[0])} data-pagefind-ignore>
+					{s.label}
+				</a>
+				<h1 data-pagefind-meta="title">{s.title}</h1>
+				<div class="meta" data-pagefind-ignore>
+					<a href="/about/">Dan Wahlin</a>
+					<span>
+						<DateLabel date={s.date} />
+					</span>
+					<span>{s.time}</span>
+					{s.post.data.lastModified && (
+						<span>
+							Updated <DateLabel date={s.post.data.lastModified} />
+						</span>
+					)}
+				</div>
+				<meta data-pagefind-meta="summary[content]" content={s.description} />
+				<meta data-pagefind-meta="details[content]" content={details} />
+			</header>
+			{parts.length > 1 && (
+				<nav class="series" data-pagefind-ignore aria-label="Article series">
+					<strong>{s.post.data.series}</strong>
+					<ol>
+						{parts.map((part) => (
+							<li>
+								{part.id === s.id ? (
+									<span aria-current="page">{part.title}</span>
+								) : (
+									<a href={part.url}>{part.title}</a>
+								)}
+							</li>
+						))}
+					</ol>
+				</nav>
+			)}
+			{hasOutline && (
+				<details class="compact-outline" data-pagefind-ignore>
+					<summary>On this page</summary>
+					<nav aria-label="Article sections">
+						{outline.map((h) => (
+							<a href={'#' + h.slug}>{h.text}</a>
+						))}
+					</nav>
+				</details>
+			)}
+			{demo && <Showcase id={s.id} />}
+			{s.id === gpu && (
+				<div class="readings" aria-label="GPU measurements, before and after">
+					{[
+						['AMD power', '18 W', '4 W'],
+						['AMD activity', '14%', '0%'],
+						['Renderer', 'AMD', 'Intel'],
+					].map(([label, before, after]) => (
+						<div>
+							<div class="topic">{label}</div>
+							<strong>
+								{before} <Icon name="arrow" /> <span>{after}</span>
+							</strong>
+						</div>
+					))}
+				</div>
+			)}
+			{s.id === vps && (
+				<div class="signal" data-pagefind-ignore>
+					<div class="topic">How I send a task</div>
+					<div>
+						Phone <Icon name="arrow" /> Telegram <Icon name="arrow" /> VPS agent
+					</div>
+				</div>
+			)}
+			{(source || s.id === christmas) && (
+				<div class="links quick" data-pagefind-ignore>
+					{source && (
+						<a href={'https://github.com/' + source} target="_blank" rel="noopener noreferrer">
+							View on GitHub <Icon name="external" />
+						</a>
+					)}
+					{s.id === christmas && <a href="#creating-your-own-projection">Try the prompts ↓</a>}
+					{s.id === buddy && (
+						<a href="https://getagentbuddy.com" target="_blank" rel="noopener noreferrer">
+							Try Agent Buddy <Icon name="external" />
+						</a>
+					)}
+				</div>
+			)}
+			<div
+				class="prose"
+				data-prompts={s.id === christmas}
+				data-cover={demo || s.id === gpu || s.id === vps ? cover : undefined}
+			>
+				<Content />
+			</div>
+			<div class="end" data-pagefind-ignore>
+				{s.tags.length > 0 && (
+					<nav class="tags" aria-label="Tags">
+						{s.tags.map((t) => (
+							<a href={tagUrl(t)}>#{t}</a>
+						))}
+					</nav>
+				)}
+				<div class="links">
+					<button class="action copy-link" data-url={url} aria-live="polite">
+						<Icon name="link" />
+						Copy link
+					</button>
+					<a
+						href={'https://www.linkedin.com/shareArticle?mini=true&url=' + encodeURIComponent(url)}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						LinkedIn <Icon name="external" />
+					</a>
+					<a
+						href={
+							'https://x.com/intent/tweet?url=' +
+							encodeURIComponent(url) +
+							'&text=' +
+							encodeURIComponent(s.title)
+						}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						X <Icon name="external" />
+					</a>
+					<a href="#main">Back to top ↑</a>
+				</div>
+			</div>
+		</article>
+		{hasOutline && (
+			<aside class="outline">
+				<h2 class="topic">On this page</h2>
+				<nav aria-label="Article sections">
+					{outline.map((h) => (
+						<a class:list={{ sub: h.depth === 3 }} href={'#' + h.slug}>
+							{h.text}
+						</a>
+					))}
+				</nav>
+				{path && (
+					<a class="path-back" href={'/topics/#' + path.id}>
+						{path.title} <Icon name="arrow" />
+					</a>
+				)}
+			</aside>
+		)}
+	</div>
+	{next && (
+		<section class="next">
+			<div class="eyebrow">Read next</div>
+			<h2>
+				<a href={next.match.url}>
+					{next.match.title} <Icon name="arrow" />
+				</a>
+			</h2>
+			<p>{next.why}</p>
+			<div class="links">
+				<a href={topicUrl(s.groups[0])}>More in {s.groups[0]}</a>
+				<a href="/archive/">All articles</a>
+			</div>
+		</section>
+	)}
+</Site>
+<script>
+	const text = document.querySelector<HTMLElement>('.prose')!;
+	const first = text.firstElementChild;
+	const cover = first?.matches('img') ? first : first?.querySelector('img');
+	if (text.dataset.cover && cover?.getAttribute('src') === text.dataset.cover && !first?.textContent?.trim())
+		first?.remove();
+	function copy(button: HTMLButtonElement, value: string) {
+		let reset: number;
+		const initial = Array.from(button.childNodes);
+		button.onclick = async () => {
+			window.clearTimeout(reset);
+			try {
+				await navigator.clipboard.writeText(value);
+				button.textContent = 'Copied!';
+			} catch (error) {
+				console.error(error);
+				button.textContent = 'Copy failed. Select the text instead.';
+			}
+			reset = window.setTimeout(() => button.replaceChildren(...initial), 2400);
+		};
+	}
+	const share = document.querySelector<HTMLButtonElement>('.copy-link')!;
+	copy(share, share.dataset.url!);
+	for (const node of text.querySelectorAll('pre,blockquote')) {
+		const prompt = node.tagName === 'BLOCKQUOTE';
+		if (prompt && text.dataset.prompts !== 'true') continue;
+		if (prompt && node.textContent?.trim().startsWith('Note:')) continue;
+		const container = document.createElement('div');
+		container.className = 'snippet';
+		const toolbar = document.createElement('div');
+		toolbar.className = 'between';
+		toolbar.setAttribute('data-pagefind-ignore', '');
+		toolbar.textContent = prompt ? 'Prompt' : node.getAttribute('data-language') || 'Code';
+		const button = document.createElement('button');
+		button.textContent = prompt ? 'Copy prompt' : 'Copy';
+		button.setAttribute('aria-live', 'polite');
+		copy(button, prompt ? node.textContent!.trim() : node.textContent!.trimEnd());
+		toolbar.append(button);
+		node.before(container);
+		container.append(toolbar, node);
+	}
+	const details = document.querySelector<HTMLDetailsElement>('.compact-outline');
+	details?.querySelectorAll('a').forEach(
+		(a) =>
+			(a.onclick = () => {
+				details.open = false;
+			}),
+	);
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.outline nav a')];
+	const headings = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+	const bar = document.querySelector<HTMLElement>('.progress')!;
+	const article = document.querySelector('article')!;
+	let active = -1;
+	function track() {
+		const range = article.getBoundingClientRect().bottom + scrollY - innerHeight;
+		bar.style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, range))})`;
+		let selected = 0;
+		headings.forEach((h, i) => {
+			if (h && h.getBoundingClientRect().top <= 110) selected = i;
+		});
+		if (active === selected || !links.length) return;
+		links[active]?.removeAttribute('aria-current');
+		active = selected;
+		const link = links[active];
+		link.setAttribute('aria-current', 'location');
+		const nav = link.parentElement!;
+		if (
+			link.offsetTop < nav.scrollTop ||
+			link.offsetTop + link.offsetHeight > nav.scrollTop + nav.clientHeight
+		)
+			nav.scrollTop = link.offsetTop - 40;
+	}
+	window.addEventListener('scroll', track, { passive: true });
+	window.addEventListener('resize', track);
+	track();
+</script>

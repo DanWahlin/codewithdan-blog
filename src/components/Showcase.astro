@@ -1,0 +1,95 @@
+---
+import { christmas } from '../library';
+import Icon from './Icon.astro';
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+const base = `/images/blog/${id}/`;
+const house = id === christmas;
+const states = house
+	? [
+			['Original photo', base + 'house.jpg', 'Original house with Christmas lights and a central window'],
+			[
+				'Simulation',
+				base + 'Not-a-Sound.jpg',
+				'Simulation of an elf and a tree on either side of the window in the photo',
+			],
+		]
+	: [
+			['Idle', '/images/idle.webp', 'The agent is ready for a task.'],
+			['Working', '/images/working.webp', 'The agent is working. No input needed.'],
+			['Needs input', '/images/input.webp', 'The agent needs your attention.'],
+			['Complete', '/images/done.webp', 'The agent has finished the task.'],
+		];
+const start = states[1];
+const video = house ? 'Not-a-Sound.mp4' : 'agent-buddy-overview.mp4';
+const title = house ? 'Not a Sound · Projection simulation' : 'Agent Buddy overview';
+---
+
+<div class:list={['showcase', house ? 'house' : 'companion']} data-pagefind-ignore>
+	<img
+		class="scene"
+		src={start[1]}
+		srcset={house ? `${base}Not-a-Sound-small.webp 760w, ${start[1]} 1280w` : undefined}
+		sizes="(max-width:760px) 91vw, 740px"
+		alt={start[2]}
+		width={house ? 1280 : 400}
+		height={house ? 728 : 400}
+		fetchpriority="high"
+	/>
+	<div class="switch" role="group" aria-label={house ? 'Compare the house photos' : 'Try an agent state'}>
+		{states.map(([label, file, alt], i) => (
+			<button aria-pressed={i === 1 ? 'true' : 'false'} data-src={file} data-alt={alt}>
+				{label}
+			</button>
+		))}
+	</div>
+	<span class:list={['feedback', { sr: house }]} role="status">
+		{start[2]}
+	</span>
+	<button class="watch" aria-haspopup="dialog">
+		<Icon name="play" />
+		{house ? 'Watch 2:00' : 'Watch demo'}
+	</button>
+	<dialog aria-label={title} class="player">
+		<div class="between">
+			<strong>{title}</strong>
+			<button aria-label="Close video">
+				<Icon name="close" />
+			</button>
+		</div>
+		<video controls preload="none" playsinline src={base + video} aria-label={title}></video>
+	</dialog>
+</div>
+<script>
+	for (const demo of document.querySelectorAll<HTMLElement>('.showcase')) {
+		const image = demo.querySelector('img')!,
+			status = demo.querySelector('.feedback')!;
+		const buttons = demo.querySelectorAll<HTMLButtonElement>('.switch button');
+		for (const button of buttons)
+			button.onclick = () => {
+				for (const other of buttons) other.setAttribute('aria-pressed', String(button === other));
+				image.src = button.dataset.src!;
+				if (image.srcset)
+					image.srcset = `${image.src.replace('.jpg', '-small.webp')} 760w, ${image.src} 1280w`;
+				image.alt = button.dataset.alt!;
+				status.textContent = image.alt;
+			};
+		const dialog = demo.querySelector('dialog')!,
+			video = demo.querySelector('video')!;
+		demo.querySelector<HTMLButtonElement>('.watch')!.onclick = async () => {
+			dialog.showModal();
+			try {
+				await video.play();
+			} catch (error) {
+				if (dialog.open) {
+					console.error(error);
+					dialog.querySelector('strong')!.textContent = 'Select Play to start the video.';
+				}
+			}
+		};
+		dialog.querySelector('button')!.onclick = () => dialog.close();
+		dialog.onclose = () => video.pause();
+	}
+</script>

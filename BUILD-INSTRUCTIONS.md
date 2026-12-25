@@ -1,5 +1,26 @@
 # Astro Blog Build Instructions
 
+## Local setup
+
+Use Node.js 22.12 or later. Run `npm ci`, then `npm run dev` for local edits.
+Run `npm test` for the automated checks. Run `npm run build` and `npm run preview`
+to check the production site. Pagefind builds the search index after Astro renders
+the pages, so use the production preview for article search.
+
+## Site structure
+
+- `src/layouts/Site.astro` and `src/styles/global.css` define the shared layout and themes.
+- Add posts in `src/content/blog/<slug>/index.md` and media in `public/images/blog/<slug>/`.
+  The public URL is `/<slug>/`. The homepage uses the newest non-draft post and its original title.
+  Posts without a custom showcase use their card or cover image when available.
+- `src/library.ts` groups categories and tags into topics and defines learning paths.
+  `/archive/` supports year, topic, tag and title filters. Existing `/page/<number>/` links still work.
+- `/courses/` reads `src/pluralsight.json`. Run `npm run refresh:courses` to update it from
+  the Pluralsight author page. Review the changes before publishing. Normal builds do not contact Pluralsight.
+
+<details>
+<summary>Original WordPress migration notes (historical, not current requirements)</summary>
+
 ## Goal
 Recreate the WordPress "Code with Dan" blog in Astro, matching the current look and feel exactly.
 
@@ -76,6 +97,8 @@ Recreate the WordPress "Code with Dan" blog in Astro, matching the current look 
 - Don't change the content schema or markdown files
 - Don't add Tailwind or any CSS framework
 - Don't over-engineer — keep it simple, it's a static blog
+
+</details>
 
 ## Publishing
 - Push content and code changes to `main` when they are ready to save, review, or share.

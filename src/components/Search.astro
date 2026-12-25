@@ -1,0 +1,178 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog id="find" aria-label="Search articles and courses">
+	<div class="query">
+		<Icon name="search" />
+		<input
+			type="search"
+			autofocus
+			placeholder="Articles and courses"
+			aria-label="Search articles and courses"
+			autocomplete="off"
+		/>
+		<button aria-label="Close search">
+			<Icon name="close" />
+		</button>
+	</div>
+	<div class="results">
+		<a class="action" id="video-results" href="/courses/#video">
+			<Icon name="play" />
+			<span></span>
+			<Icon name="arrow" />
+		</a>
+		<p role="status"></p>
+		<div id="hits"></div>
+		<button id="more" class="action" hidden>
+			More results
+		</button>
+	</div>
+</dialog>
+<script>
+	import { courses } from '../pluralsight.json';
+
+	type Result = {
+		data(): Promise<{ url: string; meta: { title: string; summary: string; details: string } }>;
+	};
+	type Pagefind = { search(query: string): Promise<{ results: Result[] }> };
+	const dialog = document.querySelector<HTMLDialogElement>('#find')!;
+	const input = dialog.querySelector('input')!;
+	const hits = dialog.querySelector<HTMLElement>('#hits')!;
+	const status = dialog.querySelector('[role=status]')!;
+	const more = dialog.querySelector<HTMLButtonElement>('#more')!;
+	const videoResults = dialog.querySelector<HTMLAnchorElement>('#video-results')!;
+	let timer: number,
+		generation = 0,
+		results: Result[] = [];
+
+	function openSearch() {
+		dialog.showModal();
+		input.select();
+		refresh();
+	}
+	document.querySelectorAll<HTMLButtonElement>('.search-btn').forEach((b) => (b.onclick = openSearch));
+	dialog.querySelector<HTMLButtonElement>('.query button')!.onclick = () => dialog.close();
+	document.addEventListener('keydown', (e) => {
+		if (
+			document.querySelector('dialog[open]') ||
+			!(e.target instanceof Element) ||
+			e.target.matches('input,textarea,select,[contenteditable]')
+		)
+			return;
+		if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key === 'k')) {
+			e.preventDefault();
+			openSearch();
+		}
+	});
+	function suggest() {
+		for (const term of ['GitHub Copilot', 'Angular', 'Docker', 'TypeScript', 'Kubernetes']) {
+			const b = document.createElement('button');
+			b.textContent = term;
+			b.className = 'suggestion';
+			b.onclick = () => {
+				input.value = term;
+				input.focus();
+				refresh();
+			};
+			hits.append(b);
+		}
+	}
+	async function showBatch(id: number) {
+		more.disabled = true;
+		const start = hits.childElementCount;
+		try {
+			const pages = await Promise.all(results.slice(start, start + 6).map((r) => r.data()));
+			if (id !== generation) return;
+			for (const page of pages) {
+				const link = document.createElement('a');
+				link.href = page.url;
+				const heading = document.createElement('strong');
+				heading.textContent = page.meta.title;
+				const body = document.createElement('span');
+				body.textContent = page.meta.summary;
+				const date = document.createElement('small');
+				date.textContent = page.meta.details;
+				link.append(heading, body, date);
+				hits.append(link);
+			}
+			more.hidden = hits.childElementCount >= results.length;
+			if (start) hits.querySelectorAll('a')[start]?.focus();
+		} catch (err) {
+			if (id === generation) status.textContent = 'Could not load the results. Try again.';
+			console.error(err);
+		} finally {
+			if (id === generation) more.disabled = false;
+		}
+	}
+	more.onclick = () => showBatch(generation);
+	function refresh() {
+		const id = ++generation,
+			term = input.value.trim();
+		clearTimeout(timer);
+		hits.replaceChildren();
+		more.hidden = true;
+		dialog.querySelector('.results')!.scrollTop = 0;
+		const words = term
+			.toLowerCase()
+			.split(/\s+/)
+			.filter((w) => !['pluralsight', 'video', 'videos', 'course', 'courses'].includes(w));
+		const matches = courses.filter(({ title }) => words.every((word) => title.toLowerCase().includes(word)));
+		videoResults.hidden = !matches.length;
+		videoResults.href =
+			'/courses/' + (words.length ? '?video=' + encodeURIComponent(words.join(' ')) : '') + '#video';
+		videoResults.querySelector('span')!.textContent =
+			matches.length === 1
+				? `Pluralsight: ${matches[0].title}`
+				: `${matches.length} Pluralsight video courses`;
+		if (!term) {
+			status.textContent = 'Try a topic';
+			suggest();
+			return;
+		}
+		status.textContent = 'Searching…';
+		timer = window.setTimeout(async () => {
+			try {
+				// Pagefind builds the browser module after Astro generates the pages.
+				const moduleUrl = '/pagefind/pagefind.js';
+				const index: Pagefind = await import(/* @vite-ignore */ moduleUrl);
+				const found = await index.search(term);
+				if (id !== generation) return;
+				results = found.results;
+				status.textContent = results.length
+					? `${results.length} ${results.length === 1 ? 'article' : 'articles'} for “${term}”`
+					: 'No matching articles. Try another topic.';
+				if (!results.length) {
+					suggest();
+					return;
+				}
+				await showBatch(id);
+			} catch (err) {
+				if (id === generation)
+					status.textContent = 'Article search is unavailable. Use the archive or try again.';
+				console.error(err);
+			}
+		}, 120);
+	}
+	input.oninput = refresh;
+	input.onkeydown = (e) => {
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			dialog.close();
+		}
+		if (e.key === 'Enter' && !e.isComposing && input.value.trim()) {
+			const article = hits.querySelector('a');
+			if (
+				!videoResults.hidden &&
+				(/\b(pluralsight|videos?|courses?)\b/i.test(input.value) || (!article && hits.childElementCount))
+			)
+				videoResults.click();
+			else article?.click();
+		}
+	};
+	const q = new URLSearchParams(location.search).get('q');
+	if (q) {
+		input.value = q;
+		openSearch();
+	}
+</script>

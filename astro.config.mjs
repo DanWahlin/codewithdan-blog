@@ -6,6 +6,7 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import { defineConfig } from 'astro/config';
 import rehypeThirdPartyLinks from './src/plugins/rehype-third-party-links.mjs';
+import rehypeArticle from './src/plugins/rehype-article.mjs';
 
 export default defineConfig({
 	site: 'https://blog.codewithdan.com',
@@ -20,6 +21,7 @@ export default defineConfig({
 	markdown: {
 		processor: unified({
 			rehypePlugins: [
+				rehypeArticle,
 				rehypeSlug,
 				[rehypeAutolinkHeadings, { behavior: 'wrap' }],
 				rehypeThirdPartyLinks,
