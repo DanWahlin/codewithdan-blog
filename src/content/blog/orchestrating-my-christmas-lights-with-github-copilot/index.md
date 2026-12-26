@@ -18,7 +18,7 @@ typora-root-url: ../../../../public
 
 "15 red strands and part of another strand."
 
-That's an actual message I sent to GitHub Copilot a few days before Christmas. I was looking at my Govee icicle lights, counting strands and typing what I saw, because one of us could send commands to the lights and the other one had eyes. I was doing this during the day so a camera didn't work well, although you'll see that a camera did come into play later in the process.
+That's an actual message I sent to GitHub Copilot app a few days before Christmas. I was looking at my Govee icicle lights, counting strands and typing what I saw, because one of us could send commands to the lights and the other one had eyes. I was doing this during the day so a camera didn't work well, although you'll see that a camera did come into play later in the process.
 
 I have a lot of [Govee](https://us.govee.com) lights running for Christmas: nets, icicles and permanent lights along the roof line. I'm a big fan of their products since they "just work" and can all use the same app. The nets are the stars of the show though since they can draw pictures and animate them. A ghost in a Santa hat chases Pac-Man (who is also wearing a Santa hat), the Grinch steals a bulb, stockings show up, Christmas trees, candy canes, and so on. The problem was that everything around them did its own thing. The net lights would switch to red and white candy canes while the icicles next to it were happily glowing some other color.
 
