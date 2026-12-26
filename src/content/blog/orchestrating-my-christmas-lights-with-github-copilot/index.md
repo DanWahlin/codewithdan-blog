@@ -24,9 +24,9 @@ I have a lot of [Govee](https://us.govee.com) lights running for Christmas: nets
 
 I wanted the lights to act like one show. The Govee app lets you do a lot, but it didn't have all of the features I wanted. When the net changes, everything else should change to match but I want to control the colors, timing, how strands light up, and more. (If you read my post about [creating a Christmas projection](/creating-a-christmas-projection-with-github-copilot/), you already know that I don't do simple decorations 😀)
 
-Here's where it ended up. Watch the icicles around the edges as the net lights change. My phone brightened things up so the video doesn't really do it justice, but you'll get the overall idea.
+Here's where it ended up. Watch the icicles around the edges as the net lights change. My phone brightened things up so the video doesn't really do it justice, but you'll get the overall idea. The video starts with the ramada lights in the backyard and then shows some of the house lights.
 
-<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-show-scene-changes.jpg" aria-label="A net light on a patio changes from candy canes to the Grinch as the icicles above it change from red and white to red, white and green. Then a net light on a balcony changes from Christmas trees to red stockings as the icicles and roof lights change to red, white and green">
+<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-show-scene-changes.jpg" aria-label="A net light on a backyard ramada changes from candy canes to the Grinch as the icicles above it change from red and white to red, white and green. Then a net light on a balcony changes from Christmas trees to red stockings as the icicles and roof lights change to red, white and green">
   <source src="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-show-scene-changes.mp4" type="video/mp4">
 </video>
 
