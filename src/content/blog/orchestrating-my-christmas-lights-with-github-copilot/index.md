@@ -1,5 +1,5 @@
 ---
-title: "Coordinating My Govee Christmas Lights Using the GitHub Copilot App"
+title: "Orchestrating My Govee Christmas Lights Using the GitHub Copilot App"
 date: 2026-12-25T10:00:00-07:00
 categories:
   - "github-copilot"
@@ -26,11 +26,11 @@ I wanted the lights to act like one show. The Govee app lets you do a lot, but i
 
 Here's where it ended up. Watch the icicles around the edges when the trees on the net give way to the stockings (about 11 seconds in):
 
-<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/coordinating-my-christmas-lights-with-github-copilot/balcony-scene-change.jpg" aria-label="The balcony net light changes from Christmas trees to red stockings while the icicles and roof lights change to red, white and green">
-  <source src="/images/blog/coordinating-my-christmas-lights-with-github-copilot/balcony-scene-change.mp4" type="video/mp4">
+<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/balcony-scene-change.jpg" aria-label="The balcony net light changes from Christmas trees to red stockings while the icicles and roof lights change to red, white and green">
+  <source src="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/balcony-scene-change.mp4" type="video/mp4">
 </video>
 
-_[Watch the scene change (18 seconds)](/images/blog/coordinating-my-christmas-lights-with-github-copilot/balcony-scene-change.mp4)_
+_[Watch the scene change (18 seconds)](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/balcony-scene-change.mp4)_
 
 Did you notice that the icicles changed a second or two before the net did? There's a reason for that, and I'll get to it in a minute.
 
@@ -106,7 +106,7 @@ Matching colors was a good start, but I didn't want the followers to only sit th
 
 Copilot built a small prototype page that drew the strands with the right lengths and animated them.
 
-<img src="/images/blog/coordinating-my-christmas-lights-with-github-copilot/icicle-preview.webp" width="500" alt="The Lights panel in the app, with an animated preview of the icicle strands in red, white and green above a preview of the permanent lights" />
+<img src="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/icicle-preview.webp" width="500" alt="The Lights panel in the app, with an animated preview of the icicle strands in red, white and green above a preview of the permanent lights" />
 
 *This is how that preview looks in the app today. The icicles still use that 3, 5, 7, 5, 3 pattern.*
 
@@ -124,7 +124,7 @@ At this point Copilot started to talk about LAN control versus cloud control, an
 
 It's a good example of why it's worth stopping to ask. It turns out there are two ways to talk to these lights, and they're good at different things:
 
-![Flow diagram: the browser talks to the Python app, which uses the Govee Cloud API for scenes and power on the lead light, and the home network over UDP for animation on the follower lights](/images/blog/coordinating-my-christmas-lights-with-github-copilot/light-control-flow.webp)
+![Flow diagram: the browser talks to the Python app, which uses the Govee Cloud API for scenes and power on the lead light, and the home network over UDP for animation on the follower lights](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-control-flow.webp)
 
 The cloud API is what starts scenes and turns lights on and off, but it has a daily limit on the number of calls. You don't want to spend one on every frame of an animation. The local network option goes straight to the light, so it's faster and there's no limit to use up. You turn on "LAN Control" for a light in the Govee app and it starts listening.
 
@@ -221,17 +221,17 @@ Now each clip is recorded, saved and analyzed before the next one starts. Saving
 
 Here are four of the scenes it had to deal with:
 
-<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/coordinating-my-christmas-lights-with-github-copilot/net-light-scenes.jpg" aria-label="Four net light scenes: Pac-Man and a ghost, the Grinch stealing a bulb, Christmas stockings and candy canes">
-  <source src="/images/blog/coordinating-my-christmas-lights-with-github-copilot/net-light-scenes.mp4" type="video/mp4">
+<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/net-light-scenes.jpg" aria-label="Four net light scenes: Pac-Man and a ghost, the Grinch stealing a bulb, Christmas stockings and candy canes">
+  <source src="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/net-light-scenes.mp4" type="video/mp4">
 </video>
 
-_[Watch the net light scenes (11 seconds)](/images/blog/coordinating-my-christmas-lights-with-github-copilot/net-light-scenes.mp4)_
+_[Watch the net light scenes (11 seconds)](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/net-light-scenes.mp4)_
 
 ### Christmas brown
 
 The colors were still wrong. Here's the review screen for the Christmas stockings, which are red and white. The app decided on brown, a dusty pink and tan:
 
-![The capture review screen, showing red, white and green as the current colors and brown, pink and tan dots as the detected colors for the Christmas stockings scene](/images/blog/coordinating-my-christmas-lights-with-github-copilot/capture-review.webp)
+![The capture review screen, showing red, white and green as the current colors and brown, pink and tan dots as the detected colors for the Christmas stockings scene](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/capture-review.webp)
 
 *The detected colors are the dots on the right side of the arrow. Nobody has ever asked for tan Christmas lights.*
 
@@ -241,7 +241,7 @@ I didn't know if that could be fixed, so I asked for a manual way out:
 
 That's one of the most useful features in the app. Pause the video, click a light, and you have your color. When automation is only right some of the time, give people an easy way to correct it.
 
-![The color picker open on a paused video of the net lights, showing the hex value of a blue light and three picked colors below the video](/images/blog/coordinating-my-christmas-lights-with-github-copilot/color-picker.webp)
+![The color picker open on a paused video of the net lights, showing the hex value of a blue light and three picked colors below the video](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/color-picker.webp)
 
 *Picking colors from a paused video. The app shows the color under the pointer, and each click adds it to the list.*
 
@@ -249,7 +249,7 @@ A day later I asked for a full review of how the app chooses colors, and Copilot
 
 You'd think the fix would be to look at the LEDs instead, but the center of each LED is so bright that the camera records it as white. The color you want is in the thin ring of glow around it. So that's what the new version reads. It finds the bright centers, looks at the pixels right next to them and ignores the wall:
 
-![Frames from the recorded clips next to the same frames with everything but the LEDs removed, for candy canes, Pac-Man and stockings](/images/blog/coordinating-my-christmas-lights-with-github-copilot/led-mask.webp)
+![Frames from the recorded clips next to the same frames with everything but the LEDs removed, for candy canes, Pac-Man and stockings](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/led-mask.webp)
 
 *Each recorded frame next to what the app looks at. The wall is gone and only the lights are left. A few reflections still get through.*
 
@@ -265,7 +265,7 @@ All of that happened in one long chat on December 21st. Around 8:15 PM I added t
 
 Here's what it looked like that day:
 
-![The first dark dashboard, with a list of scenes and several dropdowns for preview effects and follower lights](/images/blog/coordinating-my-christmas-lights-with-github-copilot/first-dashboard.webp)
+![The first dark dashboard, with a list of scenes and several dropdowns for preview effects and follower lights](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/first-dashboard.webp)
 
 *The first version. It worked, but even I was confused by some of the options.*
 
@@ -297,7 +297,7 @@ Asking for a review as a separate step works well for me. "Build this" and "find
 
 The next version looked better:
 
-![The second dashboard, a dark layout with a now playing area, a playlist and a lights panel](/images/blog/coordinating-my-christmas-lights-with-github-copilot/second-dashboard.webp)
+![The second dashboard, a dark layout with a now playing area, a playlist and a lights panel](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/second-dashboard.webp)
 
 But it still felt plain to me. This time I asked for pictures before any code:
 
@@ -305,7 +305,7 @@ But it still felt plain to me. This time I asked for pictures before any code:
 
 The first idea used frames from my videos as the artwork:
 
-![A rejected prototype that uses photos of the net lights as large backgrounds and playlist thumbnails](/images/blog/coordinating-my-christmas-lights-with-github-copilot/photo-prototype.webp)
+![A rejected prototype that uses photos of the net lights as large backgrounds and playlist thumbnails](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/photo-prototype.webp)
 
 I wasn't a fan, and I also hadn't explained what I was after very well:
 
@@ -317,13 +317,13 @@ Then I gave it some room:
 
 That got me three very different directions, which Copilot named Glow, Dusk and Bright:
 
-![Three prototypes side by side: Glow with a black background and colorful scene tiles, Dusk with a purple and orange gradient, and Bright with a white layout and blue header](/images/blog/coordinating-my-christmas-lights-with-github-copilot/three-looks.webp)
+![Three prototypes side by side: Glow with a black background and colorful scene tiles, Dusk with a purple and orange gradient, and Bright with a white layout and blue header](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/three-looks.webp)
 
 I picked Bright and asked for a dark mode to go with it. Here's the result:
 
-![The final Light Shows app in light mode, with a blue now playing area, a Christmas playlist and animated previews of the icicle and permanent lights](/images/blog/coordinating-my-christmas-lights-with-github-copilot/light-shows-app.webp)
+![The final Light Shows app in light mode, with a blue now playing area, a Christmas playlist and animated previews of the icicle and permanent lights](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-shows-app.webp)
 
-![The final Light Shows app in dark mode](/images/blog/coordinating-my-christmas-lights-with-github-copilot/light-shows-app-dark.webp)
+![The final Light Shows app in dark mode](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-shows-app-dark.webp)
 
 *The final app in light and dark mode. These screenshots use simulated lights so that taking them didn't interrupt the show outside.*
 
@@ -410,7 +410,7 @@ Copilot's first answer was that the public API doesn't say how many lights are o
 
 That did it. The Govee app gets those details from my Govee account, and other developers had already written about how. Remember the 454 status from the first day? It wasn't a rejection. It was Govee asking for a code that it sends by email. The app now has an optional sign-in that handles the code and reads the real numbers for each light.
 
-![The Light details window, listing two icicle lights with 10 segments each and the front permanent lights with 14 segments](/images/blog/coordinating-my-christmas-lights-with-github-copilot/light-details.webp)
+![The Light details window, listing two icicle lights with 10 segments each and the front permanent lights with 14 segments](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-details.webp)
 
 *The lights on the front of the house. "Automatic value" means the number came from Govee and I didn't have to count anything.*
 
@@ -444,7 +444,7 @@ Some of the best features came from using the app and getting annoyed. Adding sc
 
 Now when you add a scene that's been used somewhere else, the app shows you those colors with a "Use these colors" button:
 
-![The scene editor with two colors, buttons to add a color, use a photo or copy colors, and a row of colors from another group with a Use these colors button](/images/blog/coordinating-my-christmas-lights-with-github-copilot/scene-editor.webp)
+![The scene editor with two colors, buttons to add a color, use a photo or copy colors, and a row of colors from another group with a Use these colors button](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/scene-editor.webp)
 
 No review would've found that. You have to be the person doing it for the second time.
 
@@ -461,7 +461,7 @@ Copilot came back with a list and I picked from it:
 - **iPhone app icon:** Add it to the Home Screen and it opens in full screen.
 - **Shuffle:** Every scene plays once in random order, and then it shuffles again.
 
-![The Edit Christmas dialog, set to use the playlist from November 28 to January 6 each year](/images/blog/coordinating-my-christmas-lights-with-github-copilot/season-playlist.webp)
+![The Edit Christmas dialog, set to use the playlist from November 28 to January 6 each year](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/season-playlist.webp)
 
 I said yes to automatic backups too, but I didn't love the first version:
 
@@ -471,17 +471,17 @@ There's no reason to back up the same Christmas playlist every day in the middle
 
 And here it is on a phone:
 
-![The Light Shows app on an iPhone screen in light and dark mode](/images/blog/coordinating-my-christmas-lights-with-github-copilot/light-shows-iphone.webp)
+![The Light Shows app on an iPhone screen in light and dark mode](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/light-shows-iphone.webp)
 
 ## The Final Show
 
 Here's the front of the house for a single item in the playlist. After a minute it changes to another one and all of the lights sync up - it looks pretty cool in person.
 
-<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/coordinating-my-christmas-lights-with-github-copilot/front-of-house.jpg" aria-label="The front of the house at night, with net lights, icicles and lights along the roof line">
-  <source src="/images/blog/coordinating-my-christmas-lights-with-github-copilot/front-of-house.mp4" type="video/mp4">
+<video controls playsinline preload="none" width="1600" height="900" style="width: 100%; height: auto;" poster="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/front-of-house.jpg" aria-label="The front of the house at night, with net lights, icicles and lights along the roof line">
+  <source src="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/front-of-house.mp4" type="video/mp4">
 </video>
 
-_[Watch the front of the house (11 seconds)](/images/blog/coordinating-my-christmas-lights-with-github-copilot/front-of-house.mp4)_
+_[Watch the front of the house (11 seconds)](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/front-of-house.mp4)_
 
 From the office bulb to the last commit was about three days, with 24 commits and 109 automated tests. Copilot wrote the code. So what did I do?
 

@@ -13,6 +13,8 @@ export default defineConfig({
 	redirects: {
 		'/turning-a-hetzner-vm-into-an-ai-coding-server':
 			'/how-i-turned-a-vps-into-an-always-on-ai-coding-server',
+		'/coordinating-my-christmas-lights-with-github-copilot':
+			'/orchestrating-my-christmas-lights-with-github-copilot',
 	},
 	integrations: [mdx(), sitemap()],
 	prefetch: {
