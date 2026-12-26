@@ -62,7 +62,7 @@ A few minutes later the light bulb in my office turned red, then green, then blu
 
 With basic control working, the idea got more specific. Let the net light play a scene, and have the icicles and permanent lights follow along with matching colors while giving me full control over the timing, colors, icicle and permanent light animations, and more. 
 
-I had tried doing what I wanted in the Govee app with the DreamView and SceneStage features, but never found a way to do exactly what I wanted. Scenic DreamView comes close since it can put one scene on a group of different lights, but I wanted each light to have its own colors and effects for every scene in the playlist. For example, when the Christmas trees show on the net light, I want to show those specific colors on the icicle and permenant lights, animate them in different ways, and control how long everything displays. Then when the Grinch scene plays, the colors across the other lights should automatically change and animate.
+I had tried doing what I wanted in the Govee app with the DreamView and SceneStage features, but never found a way to do exactly what I wanted. Scenic DreamView comes close since it can put one scene on a group of different lights, but I wanted each light to have its own colors and effects for every scene in the playlist. For example, when the Christmas trees show on the net light, I want to show those specific colors on the icicle and permanent lights, animate them in different ways, and control how long everything displays. Then when the Grinch scene plays, the colors across the other lights should automatically change and animate.
 
 My first thought was that I'd keep using the playlist in the Govee app for the net, and we'd react to whatever it was playing - an event-based approach. It didn't work. The net moved on to the next scene and the other lights just sat there.
 
@@ -106,7 +106,7 @@ Matching colors was a good start, but I didn't want the followers to only sit th
 
 Copilot built a small prototype page that drew the strands with the right lengths and animated them.
 
-<img src="/images/blog/orchestrating-my-christmas-lights-with-github-copilot/icicle-preview.webp" width="500" alt="The Lights panel in the app, with an animated preview of the icicle strands in red, white and green above a preview of the permanent lights" />
+![The Lights panel in the app, with an animated preview of the icicle strands in red, white and green above a preview of the permanent lights](/images/blog/orchestrating-my-christmas-lights-with-github-copilot/icicle-preview.webp)
 
 *This is how that preview looks in the app today. The icicles still use that 3, 5, 7, 5, 3 pattern.*
 
